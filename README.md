@@ -1,0 +1,26 @@
+# Baton packages
+
+Experimental x86-64 packages for the Baton Developer system. These are native Baton programs. They do not run as Linux executables. QuickJS comes from https://bellard.org/quickjs/ and is distributed under its MIT license. The recipe checks the source hash and includes the notice in the executable.
+
+From the operator console on a package-enabled Baton Developer installation:
+
+    pkg update
+    pkg install javascript
+    sh
+
+In the shell:
+
+    echo 'console.log("Hello from Baton!")' > hello.js
+    js hello.js
+
+## Build and publish
+
+Check this project out beside Baton. From the Baton checkout with the small musl SDK built, run `bash ../baton-packages/recipes/quickjs/build.sh`. This requires Linux or WSL with GCC, Make, Python 3, curl, tar and xz. The result is target/js.elf.
+
+For maintainers only, run `bash ../baton-packages/release.sh N` with an increasing positive decimal generation. The private RSA-3072 key designated by BATON_SIGNING_KEY must correspond to preview.pub. Keep signing keys outside both repositories. Test on a disposable disk. Upload catalog-x86_64.bpkg, the javascript asset and QuickJS-LICENSE.txt from target/repo-N to a GitHub Release tagged repo-N. Use a new generation for every change. Promote only after all assets are present.
+
+## Format 1
+
+The catalog consists of a 384-byte RSA PKCS#1 v1.5 SHA-256 signature followed by the exact signed ASCII index, with LF line endings. Header: BATON1 x86_64 N. Each subsequent line specifies name, version, executable basename, decimal byte count, SHA-256 hex and release asset basename separated by spaces. The signature authenticates the payload hashes. Trust is pinned in the Baton client, not acquired from the download server.
+
+Each package is one static executable with no install scripts. No dependencies or embedded filesystem paths are supported in this preview. A .bpkg executable asset is the raw native file. Verify against the signed index before use.
