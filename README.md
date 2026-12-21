@@ -13,11 +13,27 @@ In the shell:
     echo 'console.log("Hello from Baton!")' > hello.js
     js hello.js
 
+## Python
+
+On a Developer installation with the milestone 96 package client, run
+`pkg update` and `pkg install python` as operator. In sh or SSH try
+`python -c 'import json, math; print(math.isqrt(json.loads("1764")))'`.
+
+The package embeds CPython 3.11.14, its license, static extension modules and a
+ZIP of Python library sources. The recipe pins the upstream python.org source
+archive. GUI modules, ensurepip, tests, dynamic extensions and site initialization
+are omitted. Modules requiring unavailable native libraries such as OpenSSL or
+SQLite cannot be used. The runtime inherits Baton process and filesystem limits.
+
 ## Build and publish
 
 Check this project out beside Baton. From the Baton checkout with the small musl SDK built, run `bash ../baton-packages/recipes/quickjs/build.sh`. This requires Linux or WSL with GCC, Make, Python 3, curl, tar and xz. The result is target/js.elf.
 
-For maintainers only, run `bash ../baton-packages/release.sh N` with an increasing positive decimal generation. The private RSA-3072 key designated by BATON_SIGNING_KEY must correspond to preview.pub. Keep signing keys outside both repositories. Test on a disposable disk. Upload catalog-x86_64.bpkg, all executable assets and license notices from target/repo-N to a GitHub Release tagged repo-N. Use a new generation for every change. Promote only after all assets are present.
+Build CPython with `bash ../baton-packages/recipes/python/build.sh` after
+preparing the Baton Developer musl sysroot and native zlib. The cross build
+first compiles a matching host interpreter. Logs are written to target/py*.log.
+
+For maintainers only, run `bash ../baton-packages/release.sh N` with an increasing positive decimal generation. The private RSA-3072 key designated by BATON_SIGNING_KEY must correspond to preview.pub. Keep signing keys outside both repositories. Test on a disposable disk. Keep the signed generation 1 catalog and its assets in target/repo-1 for verification. Legacy clients follow the frozen generation 1 catalog. Upload catalog-full-x86_64.bpkg, catalog-x86_64.bpkg, all executable assets and license notices from target/repo-N to a GitHub Release tagged repo-N. Use a new generation for every change. Promote only after all assets are present.
 
 ## Format 1
 
