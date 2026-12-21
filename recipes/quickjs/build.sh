@@ -19,5 +19,5 @@ q=pathlib.Path(sys.argv[1])
 (q/'notice.c').write_text('__attribute__((used,retain)) const char notice[]='+json.dumps((q/'LICENSE').read_text())+';')
 PY
 sh sdk/bin/baton-posix target/js.elf -D_GNU_SOURCE '-DCONFIG_VERSION="2025-09-13"' \
-    -ffunction-sections -fdata-sections -fwrapv "$q"/{notice,qjs,repl,quickjs,dtoa,libregexp,libunicode,cutils,quickjs-libc}.c -Wl,--gc-sections,-s
+    -ffile-prefix-map="$q"=quickjs -ffunction-sections -fdata-sections -fwrapv "$q"/{notice,qjs,repl,quickjs,dtoa,libregexp,libunicode,cutils,quickjs-libc}.c -Wl,--gc-sections,-s
 cp "$q/LICENSE" target/quickjs-LICENSE
