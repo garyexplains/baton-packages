@@ -8,7 +8,8 @@ import subprocess
 import tempfile
 
 ROOT = Path(__file__).resolve().parent
-CATALOG = "catalog-x86_64.bpkg"
+LEGACY = "catalog-x86_64.bpkg"
+CATALOG = "catalog-full-x86_64.bpkg"
 PUB = ROOT / "preview.pub"
 SIG = 384
 
@@ -26,7 +27,7 @@ def token(value, limit):
 
 def fingerprint(file):
     size = file.stat().st_size
-    check(64 <= size <= 4 * 1024**2, "Unsupported file size")
+    check(64 <= size <= 8 * 1024**2, "Unsupported file size")
     data = file.read_bytes()
     check(data.startswith(b"\x7fELF\x02\x01\x01\xba\x01") and data[18:20] == b">\0",
           "Expected a native x86-64 Baton executable")
@@ -34,7 +35,7 @@ def fingerprint(file):
 
 
 def verify(directory, serial):
-    path = directory / CATALOG
+    path = directory / (LEGACY if serial == 1 else CATALOG)
     check(SIG < path.stat().st_size <= 32768, "Catalog size")
     raw = path.read_bytes()
     with tempfile.TemporaryDirectory() as tmp:
@@ -58,7 +59,11 @@ def verify(directory, serial):
 
 
 def build(directory, serial, key):
+    check(serial > 1, "Generation 1 is frozen for legacy clients")
+    legacy = Path("target/repo-1")
+    verify(legacy, 1)
     directory.mkdir()
+    shutil.copyfile(legacy / LEGACY, directory / LEGACY)
     lines = [f"BATON1 x86_64 {serial}"]
     for recipe in sorted((ROOT / "recipes").glob("*/package.txt")):
         name, version, tool = recipe.read_text().split()
